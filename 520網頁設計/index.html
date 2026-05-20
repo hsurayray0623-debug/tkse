@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="theme-cyberpunk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AetherTask | 乙太任務控制中心 (離線雙擊直接預覽版)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  
+  <!-- 引入我們為專案量身訂製的樣式表 (本地相對路徑，雙擊載入免伺服器) -->
+  <link rel="stylesheet" href="./src/index.css">
+  
+  <!-- 引入 Lucide 圖示庫 CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* 修正少許非 React 環境下的相容樣式 */
+    .sidebar-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+    .sidebar-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .action-btn, .action-btn-danger {
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .action-btn {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(168, 85, 247, 0.1);
+      color: var(--primary-color);
+    }
+    .action-btn:hover {
+      background: rgba(168, 85, 247, 0.15);
+      border-color: var(--primary-color);
+    }
+    .action-btn-danger {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(239, 68, 68, 0.15);
+      color: var(--danger-color);
+    }
+    .action-btn-danger:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger-color);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- 1. 左側側邊欄 -->
+    <aside class="glass-panel sidebar-area" style="background-color: rgba(var(--bg-rgb), 0.75); border-right: 1px solid rgba(var(--border-rgb), 0.15); height: 100vh; display: flex; flex-direction: column; justify-content: space-between; p: 24px; padding: 24px; gap: 24px;">
+      <div>
+        <!-- 標誌 -->
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 32px;">
+          <div class="pulse-glowing" style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px var(--primary-glow);">
+            <i data-lucide="terminal" style="color: #fff; width: 18px; height: 18px;"></i>
+          </div>
+          <div>
+            <h1 class="font-orbitron neon-text-glow" style="font-size: 1.25rem; font-weight: 800; letter-spacing: 1px; color: var(--text-primary); background: linear-gradient(90deg, #fff, var(--primary-color)); -webkit-background-clip: text; -webkit-text-fillColor: transparent; margin: 0;">
+              AETHER // TASK
+            </h1>
+            <span style="font-size: 0.65rem; letter-spacing: 2px; color: var(--secondary-color); font-weight: 600; display: block; margin-top: 2px;">
+              乙太任務控制系統
+            </span>
+          </div>
+        </div>
+
+        <!-- 使用者頭像 -->
+        <div class="glass-panel" style="padding: 12px; border-radius: 12px; margin-bottom: 28px; display: flex; align-items: center; gap: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(var(--border-rgb), 0.1);">
+          <div style="position: relative;">
+            <div style="width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #fff; font-size: 1.1rem; box-shadow: 0 0 8px var(--primary-glow);">
+              RH
+            </div>
+            <div style="width: 10px; height: 10px; border-radius: 50%; background: var(--success-color); position: absolute; bottom: 0; right: 0; border: 2px solid rgb(var(--bg-rgb)); box-shadow: 0 0 6px var(--success-glow);"></div>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 4px;">
+              <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary);">指揮官 Ray</span>
+              <i data-lucide="shield" style="color: var(--accent-color); width: 12px; height: 12px;"></i>
+            </div>
+            <span style="font-size: 0.7rem; color: var(--text-secondary);">等級: Alpha 管理員</span>
+          </div>
+        </div>
+
+        <!-- 導覽選單 -->
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-size: 0.65rem; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; padding-left: 8px;">
+            核心終端
+          </span>
+          
+          <button onclick="switchTab('dashboard')" id="btn-tab-dashboard" class="sidebar-btn" style="border-left: 3px solid var(--primary-color); background: rgba(var(--border-rgb), 0.15); color: var(--primary-color);">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i data-lucide="layout-dashboard" style="width: 18px; height: 18px;"></i>
+              <span style="font-size: 0.9rem; font-weight: 600;">控制中心</span>
+            </div>
+            <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+          </button>
+
+          <button onclick="switchTab('tasks')" id="btn-tab-tasks" class="sidebar-btn" style="border-left: 3px solid transparent; color: var(--text-secondary);">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i data-lucide="list-todo" style="width: 18px; height: 18px;"></i>
+              <span style="font-size: 0.9rem; font-weight: 500;">任務清單</span>
+            </div>
+            <span id="badge-total-tasks" style="font-size: 0.75rem; background: rgba(255,255,255,0.08); color: var(--text-secondary); padding: 2px 8px; border-radius: 20px; font-weight: 600;">
+              0
+            </span>
+          </button>
+
+          <button onclick="switchTab('highPriority')" id="btn-tab-highPriority" class="sidebar-btn" style="border-left: 3px solid transparent; color: var(--text-secondary);">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i data-lucide="alert-octagon" style="width: 18px; height: 18px;"></i>
+              <span style="font-size: 0.9rem; font-weight: 500;">高優先任務</span>
+            </div>
+            <span id="badge-high-tasks" style="font-size: 0.75rem; background: var(--accent-color); color: #fff; padding: 2px 8px; border-radius: 20px; font-weight: 600; display: none;">
+              0
+            </span>
+          </button>
+
+          <button onclick="switchTab('settings')" id="btn-tab-settings" class="sidebar-btn" style="border-left: 3px solid transparent; color: var(--text-secondary);">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i data-lucide="settings" style="width: 18px; height: 18px;"></i>
+              <span style="font-size: 0.9rem; font-weight: 500;">系統設定</span>
+            </div>
+            <i data-lucide="chevron-right" style="width: 14px; height: 14px; opacity: 0;"></i>
+          </button>
+        </div>
+
+        <!-- 任務分類 -->
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 24px;">
+          <span style="font-size: 0.65rem; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; padding-left: 8px;">
+            任務分類
+          </span>
+          <div id="category-sidebar-list" style="display: flex; flex-direction: column; gap: 6px;">
+            <!-- 分類選單動態渲染 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 側欄進度環 -->
+      <div class="glass-panel pulse-glowing" style="padding: 16px; border-radius: 16px; background: rgba(var(--border-rgb), 0.03); border: 1px solid rgba(var(--border-rgb), 0.15); display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: auto;">
+        <div style="position: relative; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
+          <svg style="transform: rotate(-90deg); width: 80px; height: 80px;">
+            <circle cx="40" cy="40" r="34" style="stroke: rgba(255, 255, 255, 0.05); stroke-width: 6; fill: none;"></circle>
+            <circle id="progress-circle-gauge" cx="40" cy="40" r="34" style="stroke: var(--primary-color); stroke-width: 6; fill: none; stroke-dasharray: 213.6; stroke-dashoffset: 213.6; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; filter: drop-shadow(0 0 6px var(--primary-glow));"></circle>
+          </svg>
+          <div style="position: absolute; display: flex; align-items: center; justify-content: center;">
+            <span id="progress-text-percent" class="font-orbitron" style="font-size: 1.1rem; font-weight: bold; color: var(--text-primary);">0%</span>
+          </div>
+        </div>
+        <div style="text-align: center;">
+          <h4 style="font-size: 0.8rem; color: var(--text-primary); font-weight: 600; margin: 0;">今日防禦進度</h4>
+          <p id="progress-text-fraction" style="font-size: 0.65rem; color: var(--text-secondary); margin-top: 2px; margin-bottom: 0;">已完成 0 / 總計 0</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 2. 上方導覽列 -->
+    <header class="glass-panel navbar-area" style="height: var(--navbar-height); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; background-color: rgba(var(--bg-rgb), 0.5); border-bottom: 1px solid rgba(var(--border-rgb), 0.15);">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="display: flex; flex-direction: column;">
+          <h2 id="navbar-greeting" style="font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 0;">早安，指揮官。今日排程已載入</h2>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 2px;">
+            <span style="width: 6px; height: 6px; border-radius: 50%; background-color: var(--success-color); box-shadow: 0 0 6px var(--success-glow);"></span>
+            <span style="font-size: 0.65rem; color: var(--text-secondary); letter-spacing: 0.5px;">系統狀態：正常 | 物理預覽模式 | VERCEL: READY</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側控制 -->
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <!-- 時鐘 -->
+        <div class="glass-panel" style="display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 8px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(var(--border-rgb), 0.08); font-size: 0.8rem; color: var(--text-secondary);">
+          <i data-lucide="clock" style="color: var(--primary-color); width: 14px; height: 14px;"></i>
+          <div>
+            <span id="digital-clock" class="font-orbitron" style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">12:00:00</span>
+          </div>
+        </div>
+
+        <!-- 搜尋 -->
+        <div style="position: relative;">
+          <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); width: 16px; height: 16px;"></i>
+          <input id="search-input" type="text" placeholder="掃描任務庫..." oninput="triggerSearch()" class="tech-input" style="padding-left: 36px; width: 180px; font-size: 0.85rem;">
+        </div>
+
+        <!-- 主題切換 -->
+        <div style="position: relative; display: flex; align-items: center;">
+          <select id="theme-select" onchange="triggerThemeChange(this.value)" class="tech-input" style="padding: 6px 28px 6px 10px; font-size: 0.8rem; background-image: none; cursor: pointer; border-color: rgba(var(--border-rgb), 0.2); background-color: rgba(0, 0, 0, 0.2);">
+            <option value="cyberpunk" style="background-color: #121223; color: #fff;">科技霓虹</option>
+            <option value="slate" style="background-color: #212632; color: #fff;">極簡商務</option>
+            <option value="matrix" style="background-color: #06180c; color: #fff;">代碼矩陣</option>
+          </select>
+          <i data-lucide="palette" style="position: absolute; right: 10px; pointer-events: none; color: var(--primary-color); width: 14px; height: 14px;"></i>
+        </div>
+
+        <!-- 建立任務 -->
+        <button onclick="openModal()" class="tech-button tech-button-primary" style="padding: 8px 16px; font-size: 0.85rem;">
+          <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+          <span>建立任務</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3. 主內容區 -->
+    <main class="main-area">
+      <!-- 區段標題 -->
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <h2 id="main-section-title" class="font-orbitron neon-text-glow" style="font-size: 1.25rem; font-weight: 800; letter-spacing: 1px; color: var(--text-primary); margin: 0;">
+          // 控制中心大盤 (DASHBOARD)
+        </h2>
+        <p id="main-section-subtitle" style="font-size: 0.75rem; color: var(--text-secondary); margin: 0;">
+          即時遙測生產力指標與核心作戰進程
+        </p>
+      </div>
+
+      <!-- 統計數據看板區 (當 Tab 為 Dashboard 時顯示) -->
+      <section id="stats-dashboard-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; width: 100%;">
+        <!-- 排程總量 -->
+        <div class="glass-panel" style="padding: 20px; border-radius: 16px; background: linear-gradient(135deg, rgba(168, 85, 247, 0.05), rgba(168, 85, 247, 0.01)); border-color: rgba(168, 85, 247, 0.15); display: flex; justify-content: space-between; align-items: center; position: relative;">
+          <div style="display: flex; flex-direction: column; gap: 6px; z-index: 1;">
+            <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">排程總量</span>
+            <span id="stat-total-val" class="font-orbitron" style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); text-shadow: 0 0 10px var(--primary-glow);">0</span>
+            <span style="font-size: 0.65rem; color: var(--text-muted); font-weight: 500;">個待處理節點</span>
+          </div>
+          <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05);">
+            <i data-lucide="layers" style="color: var(--primary-color); width: 20px; height: 20px;"></i>
+          </div>
+        </div>
+
+        <!-- 同步執行中 -->
+        <div class="glass-panel" style="padding: 20px; border-radius: 16px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.05), rgba(245, 158, 11, 0.01)); border-color: rgba(245, 158, 11, 0.15); display: flex; justify-content: space-between; align-items: center; position: relative;">
+          <div style="display: flex; flex-direction: column; gap: 6px; z-index: 1;">
+            <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">同步執行中</span>
+            <span id="stat-active-val" class="font-orbitron" style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); text-shadow: 0 0 10px var(--warning-glow);">0</span>
+            <span style="font-size: 0.65rem; color: var(--text-muted); font-weight: 500;">系統線程活躍</span>
+          </div>
+          <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05);">
+            <i data-lucide="activity" style="color: var(--warning-color); width: 20px; height: 20px;"></i>
+          </div>
+        </div>
+
+        <!-- 已解鎖任務 -->
+        <div class="glass-panel" style="padding: 20px; border-radius: 16px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(16, 185, 129, 0.01)); border-color: rgba(16, 185, 129, 0.15); display: flex; justify-content: space-between; align-items: center; position: relative;">
+          <div style="display: flex; flex-direction: column; gap: 6px; z-index: 1;">
+            <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">已完成任務</span>
+            <span id="stat-completed-val" class="font-orbitron" style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); text-shadow: 0 0 10px var(--success-glow);">0</span>
+            <span id="stat-completed-percent" style="font-size: 0.65rem; color: var(--text-muted); font-weight: 500;">任務達成率 0%</span>
+          </div>
+          <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05);">
+            <i data-lucide="trophy" style="color: var(--success-color); width: 20px; height: 20px;"></i>
+          </div>
+        </div>
+
+        <!-- 生產力指數 -->
+        <div class="glass-panel" style="padding: 20px; border-radius: 16px; background: linear-gradient(135deg, rgba(236, 72, 153, 0.05), rgba(236, 72, 153, 0.01)); border-color: rgba(236, 72, 153, 0.15); display: flex; justify-content: space-between; align-items: center; position: relative;">
+          <div style="display: flex; flex-direction: column; gap: 6px; z-index: 1;">
+            <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">生產力指數</span>
+            <span id="stat-prod-val" class="font-orbitron" style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); text-shadow: 0 0 10px var(--accent-glow);">0%</span>
+            <span id="stat-prod-status" style="font-size: 0.65rem; color: var(--accent-color); font-weight: 500;">運作狀態：未初始化</span>
+          </div>
+          <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05);">
+            <i data-lucide="trending-up" style="color: var(--accent-color); width: 20px; height: 20px;"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 主要任務列表區面 (當 Tab 為 settings 之外時顯示) -->
+      <section id="main-task-list-view" style="display: flex; flex-direction: column; gap: 16px;">
+        
+        <!-- 過濾與排序選單 -->
+        <div class="glass-panel" style="padding: 16px 20px; border-radius: 16px; background: rgba(255,255,255,0.01); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid rgba(var(--border-rgb), 0.1);">
+          <!-- 狀態按鈕群 -->
+          <div style="display: flex; gap: 4px; background: rgba(0,0,0,0.2); padding: 4px; border-radius: 8px;">
+            <button onclick="setStatusFilter('all')" id="btn-filter-all" style="border: none; background: var(--primary-color); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px var(--primary-glow);">全部</button>
+            <button onclick="setStatusFilter('pending')" id="btn-filter-pending" style="border: none; background: transparent; color: var(--text-secondary); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">待處理</button>
+            <button onclick="setStatusFilter('in_progress')" id="btn-filter-in_progress" style="border: none; background: transparent; color: var(--text-secondary); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">執行中</button>
+            <button onclick="setStatusFilter('completed')" id="btn-filter-completed" style="border: none; background: transparent; color: var(--text-secondary); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">已完成</button>
+          </div>
+
+          <!-- 優先級與排序下拉選單 -->
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <i data-lucide="sliders-horizontal" style="color: var(--text-secondary); width: 14px; height: 14px;"></i>
+              <select id="priority-filter-select" onchange="setPriorityFilter(this.value)" class="tech-input" style="padding: 6px 24px 6px 8px; font-size: 0.8rem; background-color: rgba(0,0,0,0.15);">
+                <option value="all">所有優先級</option>
+                <option value="high">高度危急</option>
+                <option value="medium">中度警戒</option>
+                <option value="low">低度優先</option>
+              </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <i data-lucide="arrow-up-down" style="color: var(--text-secondary); width: 14px; height: 14px;"></i>
+              <select id="sort-select" onchange="setSortBy(this.value)" class="tech-input" style="padding: 6px 24px 6px 8px; font-size: 0.8rem; background-color: rgba(0,0,0,0.15);">
+                <option value="dueDate">截止日期 順序</option>
+                <option value="priority">優先等級 降序</option>
+                <option value="createdAt">建立時間 最新</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 任務卡片放置區 -->
+        <div id="task-cards-container" style="display: flex; flex-direction: column; gap: 12px;">
+          <!-- 任務卡片動態渲染 -->
+        </div>
+
+      </section>
+
+      <!-- 5. 系統設定面板區 (當 Tab 為 settings 時顯示) -->
+      <section id="settings-view" style="display: none; flex-direction: column; gap: 24px; width: 100%;">
+        <!-- 主題選擇 -->
+        <div class="glass-panel" style="padding: 24px; border-radius: 16px; background: rgba(255,255,255,0.01); border: 1px solid rgba(var(--border-rgb), 0.1);">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+            <i data-lucide="palette" style="color: var(--primary-color); width: 20px; height: 20px;"></i>
+            <h3 class="font-orbitron" style="font-size: 1.05rem; font-weight: 700; margin: 0;">THEME // SELECTOR</h3>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 20px;">
+            調整乙太任務控制中心的介面光譜與視覺變數，每次切換都將同步重塑毛玻璃發光層與霓虹指示器。
+          </p>
+
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <!-- 科技霓虹 -->
+            <div onclick="triggerThemeChange('cyberpunk')" class="glass-panel" style="padding: 16px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--primary-color); background: rgba(var(--border-rgb), 0.08); box-shadow: 0 0 12px var(--primary-glow);" id="theme-card-cyberpunk">
+              <div>
+                <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary);">科技霓虹 (Cyberpunk Dark)</span>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; margin-bottom: 0;">深藍背景，配合霓虹紫、亮青與桃紅的動態邊框，營造駭客主機美學。</p>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <div style="width: 16px; height: 16px; border-radius: 50%; background-color: #a855f7; box-shadow: 0 0 6px #a855f766;"></div>
+                <div style="width: 16px; height: 16px; border-radius: 50%; background-color: #06b6d4; box-shadow: 0 0 6px #06b6d466;"></div>
+              </div>
+            </div>
+            <!-- 極簡商務 -->
+            <div onclick="triggerThemeChange('slate')" class="glass-panel" style="padding: 16px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; border: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.15);" id="theme-card-slate">
+              <div>
+                <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary);">極簡商務 (Sleek Slate)</span>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; margin-bottom: 0;">沈穩的石板灰暗面，搭配天空藍與琥珀金點綴，高階商務行政的冷靜美學。</p>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <div style="width: 16px; height: 16px; border-radius: 50%; background-color: #38bdf8; box-shadow: 0 0 6px #38bdf866;"></div>
+                <div style="width: 16px; height: 16px; border-radius: 50%; background-color: #f59e0b; box-shadow: 0 0 6px #f59e0b66;"></div>
+              </div>
+            </div>
+            <!-- 代碼矩陣 -->
+            <div onclick="triggerThemeChange('matrix')" class="glass-panel" style="padding: 16px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; border: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.15);" id="theme-card-matrix">
+              <div>
+                <span style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary);">代碼矩陣 (Emerald Matrix)</span>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; margin-bottom: 0;">向綠色代碼流致敬，全黑玻璃配上發光的翠綠代碼線條與呼吸字體。</p>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <div style="width: 16px; height: 16px; border-radius: 50%; background-color: #10b981; box-shadow: 0 0 6px #10b98166;"></div>
+                <div style="width: 16px; height: 16px; border-radius: 50%; background-color: #34d399; box-shadow: 0 0 6px #34d39966;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 資料控制台 -->
+        <div class="glass-panel" style="padding: 24px; border-radius: 16px; background: rgba(255,255,255,0.01); border: 1px solid rgba(var(--border-rgb), 0.1);">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+            <i data-lucide="database" style="color: var(--primary-color); width: 20px; height: 20px;"></i>
+            <h3 class="font-orbitron" style="font-size: 1.05rem; font-weight: 700; margin: 0;">DATABASE // PANEL</h3>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 20px;">
+            備份並維護您的核心任務終端機數據。所有的異動都將即時寫入本地端加密儲存。
+          </p>
+
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button onclick="resetDemoData()" class="tech-button">
+              <i data-lucide="refresh-cw" style="width: 16px; height: 16px;"></i>
+              還原預設任務
+            </button>
+            <button onclick="clearAllTasks()" class="tech-button" style="border-color: rgba(var(--danger-color), 0.3); color: var(--danger-color);">
+              <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+              清空核心數據庫
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 6. 新增/編輯任務彈跳視窗 -->
+  <div id="task-modal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;">
+    <div class="glass-panel pulse-glowing" style="width: 100%; max-width: 500px; border-radius: 16px; background: rgba(18, 18, 30, 0.9); border: 1px solid rgba(var(--border-rgb), 0.25); box-shadow: 0 10px 40px rgba(0,0,0,0.5); overflow: hidden;">
+      
+      <!-- 標頭 -->
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid rgba(var(--border-rgb), 0.15); background: rgba(255,255,255,0.02);">
+        <h3 id="modal-title" class="font-orbitron neon-text-glow" style="font-size: 1.1rem; font-weight: 700; color: var(--primary-color); margin: 0;">CREATE // TASK</h3>
+        <button onclick="closeModal()" style="background: transparent; border: none; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; padding: 6px; border-radius: 50%;"><i data-lucide="x" style="width: 18px; height: 18px;"></i></button>
+      </div>
+
+      <!-- 表單 -->
+      <form onsubmit="saveTask(event)" style="padding: 24px; display: flex; flex-direction: column; gap: 16px;">
+        <input type="hidden" id="form-task-id">
+        <input type="hidden" id="form-task-created-at">
+        
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">任務代碼/名稱</label>
+          <input type="text" id="form-task-title" required placeholder="請輸入核心任務..." class="tech-input">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">任務詳細描述</label>
+          <textarea id="form-task-desc" placeholder="請輸入詳細任務描述..." class="tech-input" style="min-height: 80px; resize: vertical;"></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">分類標籤</label>
+            <select id="form-task-category" class="tech-input" style="cursor: pointer;"></select>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">截止日期</label>
+            <input type="date" id="form-task-date" class="tech-input">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">危急程度</label>
+            <select id="form-task-priority" class="tech-input">
+              <option value="high">高度危急</option>
+              <option value="medium">中度警戒</option>
+              <option value="low">低度優先</option>
+            </select>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);">執行狀態</label>
+            <select id="form-task-status" class="tech-input">
+              <option value="pending">待處理</option>
+              <option value="in_progress">執行中</option>
+              <option value="completed">已完成</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 12px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06);">
+          <button type="button" onclick="closeModal()" class="tech-button">取消</button>
+          <button type="submit" class="tech-button tech-button-primary">確認儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= 業務與狀態控制 JS ================= -->
+  <script>
+    // 1. 初始化狀態與預設資料
+    const CATEGORIES = [
+      { id: 'work', name: '工作任務 (Work)', color: '#38bdf8' },
+      { id: 'personal', name: '個人核心 (Personal)', color: '#a855f7' },
+      { id: 'study', name: '研究學習 (Study)', color: '#34d399' },
+      { id: 'project', name: '專案開發 (Project)', color: '#f43f5e' },
+      { id: 'life', name: '生命維持 (Life)', color: '#fbbf24' }
+    ];
+
+    const INITIAL_TASKS = [
+      {
+        id: 'task-1',
+        title: '量子防禦層主機模組升級與校正',
+        desc: '需整合全體發電機的量子糾纏線程，維持能量偏振率在 99.98% 以上，防止任何外來電磁脈衝突防。',
+        date: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+        priority: 'high',
+        status: 'in_progress',
+        category: 'project',
+        createdAt: new Date(Date.now() - 3600000 * 2).toISOString()
+      },
+      {
+        id: 'task-2',
+        title: '備份超空間跳躍航道坐標數據矩陣',
+        desc: '確保將第 5 象限的跳躍矢量坐標完整寫入物理隔離的「黑盒」資料庫，以應對恆星風暴造成的記憶體毀損。',
+        date: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
+        priority: 'medium',
+        status: 'pending',
+        category: 'work',
+        createdAt: new Date(Date.now() - 3600000 * 24).toISOString()
+      },
+      {
+        id: 'task-3',
+        title: '同步大腦皮質神經元與乙太雲端節點',
+        desc: '完成例行性記憶皮層快照上傳，本次同步率達 100%，突觸暫存區已順利釋放。',
+        date: new Date().toISOString().split('T')[0],
+        priority: 'low',
+        status: 'completed',
+        category: 'personal',
+        createdAt: new Date(Date.now() - 3600000 * 48).toISOString()
+      },
+      {
+        id: 'task-4',
+        title: '修復重力感應核心故障程式碼',
+        desc: '⚠️ 嚴重錯誤：重力感應核心在曲速引擎啟動時出現 0.05G 的向下偏差。急需修復物理校正矩陣中的量子算子錯誤。',
+        date: new Date(Date.now() - 86400000).toISOString().split('T')[0],
+        priority: 'high',
+        status: 'pending',
+        category: 'work',
+        createdAt: new Date(Date.now() - 3600000 * 72).toISOString()
+      },
+      {
+        id: 'task-5',
+        title: '盤點防衛艦生命維持系統氧氣與物資',
+        desc: '進行月度例行物資盤點。維持飲用水與合成蛋白存量在 180 天安全線以上，並更新氧氣循環閥耗損報告。',
+        date: new Date(Date.now() + 86400000 * 5).toISOString().split('T')[0],
+        priority: 'low',
+        status: 'pending',
+        category: 'life',
+        createdAt: new Date(Date.now() - 3600000 * 5).toISOString()
+      }
+    ];
+
+    let tasks = JSON.parse(localStorage.getItem('aethertasks')) || INITIAL_TASKS;
+    let theme = localStorage.getItem('aethertheme') || 'cyberpunk';
+    let activeTab = 'dashboard'; // 'dashboard', 'tasks', 'highPriority', 'category', 'settings'
+    let activeCategory = null;
+    let searchQuery = '';
+    let statusFilter = 'all';
+    let priorityFilter = 'all';
+    let sortBy = 'dueDate';
+
+    // 初始化頁面
+    window.onload = function() {
+      applyTheme(theme);
+      initCategoryOptions();
+      renderCategorySidebar();
+      render();
+      
+      // 啟動科技時鐘
+      setInterval(updateClock, 1000);
+      updateClock();
+    };
+
+    // 科技時鐘
+    function updateClock() {
+      const date = new Date();
+      document.getElementById('digital-clock').innerText = date.toLocaleTimeString('zh-TW', { hour12: false });
+      
+      // 更新問候語
+      const hr = date.getHours();
+      let greeting = '早安，指揮官。今日排程已載入';
+      if (hr < 5) greeting = '夜深了，指揮官。注意維持核心機能';
+      else if (hr < 12) greeting = '早安，指揮官。大腦神經元已就緒';
+      else if (hr < 14) greeting = '午安，指揮官。能源核心已補充';
+      else if (hr < 18) greeting = '下午好，指揮官。任務進度穩定運作中';
+      else if (hr < 22) greeting = '晚安，指揮官。逐步關閉高能耗任務';
+      else greeting = '深夜好，指揮官。系統進入低能耗同步模式';
+      document.getElementById('navbar-greeting').innerText = greeting;
+    }
+
+    // 主題變更
+    function triggerThemeChange(val) {
+      theme = val;
+      localStorage.setItem('aethertheme', theme);
+      applyTheme(theme);
+      
+      // 同步下拉選單與設定卡片樣式
+      document.getElementById('theme-select').value = theme;
+      
+      ['cyberpunk', 'slate', 'matrix'].forEach(t => {
+        const el = document.getElementById(`theme-card-${t}`);
+        if (t === theme) {
+          el.style.border = '1px solid var(--primary-color)';
+          el.style.background = 'rgba(var(--border-rgb), 0.08)';
+          el.style.boxShadow = '0 0 12px var(--primary-glow)';
+        } else {
+          el.style.border = '1px solid rgba(255,255,255,0.05)';
+          el.style.background = 'rgba(0,0,0,0.15)';
+          el.style.boxShadow = 'none';
+        }
+      });
+    }
+
+    function applyTheme(themeName) {
+      document.documentElement.className = `theme-${themeName}`;
+    }
+
+    // 分頁切換
+    function switchTab(tab, categoryId = null) {
+      activeTab = tab;
+      activeCategory = categoryId;
+      
+      // 更新側邊欄按鈕啟用狀態
+      ['dashboard', 'tasks', 'highPriority', 'settings'].forEach(t => {
+        const el = document.getElementById(`btn-tab-${t}`);
+        if (t === activeTab && !categoryId) {
+          el.style.borderLeft = '3px solid var(--primary-color)';
+          el.style.background = 'rgba(var(--border-rgb), 0.15)';
+          el.style.color = 'var(--primary-color)';
+        } else {
+          el.style.borderLeft = '3px solid transparent';
+          el.style.background = 'transparent';
+          el.style.color = 'var(--text-secondary)';
+        }
+      });
+
+      // 更新側欄分類按鈕
+      CATEGORIES.forEach(cat => {
+        const el = document.getElementById(`btn-cat-${cat.id}`);
+        if (el) {
+          if (activeTab === 'category' && activeCategory === cat.id) {
+            el.style.borderLeft = `3px solid ${cat.color}`;
+            el.style.background = 'rgba(var(--border-rgb), 0.15)';
+            el.style.color = cat.color;
+          } else {
+            el.style.borderLeft = '3px solid transparent';
+            el.style.background = 'transparent';
+            el.style.color = 'var(--text-secondary)';
+          }
+        }
+      });
+
+      // 切換內容顯示
+      const headerTitle = document.getElementById('main-section-title');
+      const headerSubtitle = document.getElementById('main-section-subtitle');
+      const statsRow = document.getElementById('stats-dashboard-row');
+      const taskListView = document.getElementById('main-task-list-view');
+      const settingsView = document.getElementById('settings-view');
+
+      statsRow.style.display = (activeTab === 'dashboard') ? 'grid' : 'none';
+      taskListView.style.display = (activeTab !== 'settings') ? 'flex' : 'none';
+      settingsView.style.display = (activeTab === 'settings') ? 'flex' : 'none';
+
+      // 設定標題字樣
+      let mainTitle = '// 控制中心大盤 (DASHBOARD)';
+      let subTitle = '即時遙測生產力指標與核心作戰進程';
+      
+      if (activeTab === 'tasks') {
+        mainTitle = '// 任務矩陣資料庫 (GLOBAL OPERATION MATRIX)';
+        subTitle = '掃描並同步全體排程項目';
+      } else if (activeTab === 'highPriority') {
+        mainTitle = '// 高度危急威脅級別 (CRITICAL ACTIONS)';
+        subTitle = '優先處置最高優先級的待辦事件';
+      } else if (activeTab === 'settings') {
+        mainTitle = '// 終端核心設定系統 (SYSTEM CONFIGURATION)';
+        subTitle = '調整主題介面與維護物理儲存數據';
+      } else if (activeTab === 'category') {
+        const cat = CATEGORIES.find(c => c.id === activeCategory);
+        mainTitle = `// ${cat ? cat.name.toUpperCase() : '分類'} (CATEGORY MATRIX)`;
+        subTitle = `篩選目前歸類於「${cat ? cat.name : '此分類'}」的排程節點`;
+      }
+
+      headerTitle.innerText = mainTitle;
+      headerSubtitle.innerText = subTitle;
+
+      render();
+    }
+
+    // 初始化 Modal 分類選項
+    function initCategoryOptions() {
+      const select = document.getElementById('form-task-category');
+      select.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat.id;
+        opt.innerText = cat.name;
+        select.appendChild(opt);
+      });
+    }
+
+    // 渲染側邊欄分類清單
+    function renderCategorySidebar() {
+      const container = document.getElementById('category-sidebar-list');
+      container.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.id = `btn-cat-${cat.id}`;
+        btn.className = 'sidebar-btn';
+        btn.onclick = () => switchTab('category', cat.id);
+        
+        btn.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i data-lucide="tag" style="color: ${cat.color}; width: 16px; height: 16px;"></i>
+            <span style="font-size: 0.85rem; font-weight: 500;">${cat.name.split(' ')[0]}</span>
+          </div>
+          <span id="badge-cat-${cat.id}" style="font-size: 0.7rem; color: var(--text-muted); background: transparent; padding: 1px 6px; border-radius: 10px;">0</span>
+        `;
+        container.appendChild(btn);
+      });
+      lucide.createIcons();
+    }
+
+    // 搜尋與篩選
+    function triggerSearch() {
+      searchQuery = document.getElementById('search-input').value;
+      render();
+    }
+
+    function setStatusFilter(val) {
+      statusFilter = val;
+      ['all', 'pending', 'in_progress', 'completed'].forEach(s => {
+        const btn = document.getElementById(`btn-filter-${s}`);
+        if (s === statusFilter) {
+          btn.style.background = 'var(--primary-color)';
+          btn.style.color = '#fff';
+          btn.style.boxShadow = '0 2px 8px var(--primary-glow)';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--text-secondary)';
+          btn.style.boxShadow = 'none';
+        }
+      });
+      render();
+    }
+
+    function setPriorityFilter(val) {
+      priorityFilter = val;
+      render();
+    }
+
+    function setSortBy(val) {
+      sortBy = val;
+      render();
+    }
+
+    // CRUD 邏輯
+    function saveTask(e) {
+      e.preventDefault();
+      const id = document.getElementById('form-task-id').value;
+      const title = document.getElementById('form-task-title').value;
+      const desc = document.getElementById('form-task-desc').value;
+      const category = document.getElementById('form-task-category').value;
+      const date = document.getElementById('form-task-date').value;
+      const priority = document.getElementById('form-task-priority').value;
+      const status = document.getElementById('form-task-status').value;
+      const createdAt = document.getElementById('form-task-created-at').value;
+
+      if (id) {
+        // 修改
+        tasks = tasks.map(t => t.id === id ? { id, title, desc, category, date, priority, status, createdAt } : t);
+      } else {
+        // 新增
+        const newTask = {
+          id: 'task-' + Date.now(),
+          title, desc, category, date, priority, status,
+          createdAt: new Date().toISOString()
+        };
+        tasks.unshift(newTask);
+      }
+
+      localStorage.setItem('aethertasks', JSON.stringify(tasks));
+      closeModal();
+      render();
+    }
+
+    function toggleTaskStatus(id) {
+      tasks = tasks.map(t => {
+        if (t.id === id) {
+          const nextStatus = t.status === 'completed' ? 'pending' : 'completed';
+          return { ...t, status: nextStatus };
+        }
+        return t;
+      });
+      localStorage.setItem('aethertasks', JSON.stringify(tasks));
+      render();
+    }
+
+    function deleteTask(id) {
+      if (confirm('確定要永久刪除此項核心任務節點嗎？此動作將無法復原。')) {
+        tasks = tasks.filter(t => t.id !== id);
+        localStorage.setItem('aethertasks', JSON.stringify(tasks));
+        render();
+      }
+    }
+
+    function editTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      document.getElementById('modal-title').innerText = 'EDIT // TASK';
+      document.getElementById('form-task-id').value = task.id;
+      document.getElementById('form-task-title').value = task.title;
+      document.getElementById('form-task-desc').value = task.desc || '';
+      document.getElementById('form-task-category').value = task.category;
+      document.getElementById('form-task-date').value = task.date || '';
+      document.getElementById('form-task-priority').value = task.priority;
+      document.getElementById('form-task-status').value = task.status;
+      document.getElementById('form-task-created-at').value = task.createdAt;
+
+      document.getElementById('task-modal').style.display = 'flex';
+      lucide.createIcons();
+    }
+
+    function openModal() {
+      document.getElementById('modal-title').innerText = 'CREATE // TASK';
+      document.getElementById('form-task-id').value = '';
+      document.getElementById('form-task-title').value = '';
+      document.getElementById('form-task-desc').value = '';
+      document.getElementById('form-task-category').value = CATEGORIES[0].id;
+      
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      document.getElementById('form-task-date').value = tomorrow.toISOString().split('T')[0];
+      
+      document.getElementById('form-task-priority').value = 'medium';
+      document.getElementById('form-task-status').value = 'pending';
+      document.getElementById('form-task-created-at').value = '';
+
+      document.getElementById('task-modal').style.display = 'flex';
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('task-modal').style.display = 'none';
+    }
+
+    function resetDemoData() {
+      if (confirm('此動作將會覆寫目前的待辦事項，並載入初始的星際防禦模擬任務。是否確認還原？')) {
+        tasks = INITIAL_TASKS;
+        localStorage.setItem('aethertasks', JSON.stringify(tasks));
+        switchTab('dashboard');
+      }
+    }
+
+    function clearAllTasks() {
+      if (confirm('⚠️ 警告：您正準備清除整個待辦清單資料庫！所有資料將會消失。是否確認執行？')) {
+        tasks = [];
+        localStorage.setItem('aethertasks', JSON.stringify(tasks));
+        switchTab('dashboard');
+      }
+    }
+
+    // 計算與渲染
+    function render() {
+      // 1. 各項數值計算
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.status === 'completed').length;
+      const inProgress = tasks.filter(t => t.status === 'in_progress').length;
+      const completionPercent = total > 0 ? Math.round((completed / total) * 100) : 0;
+      
+      // 更新側邊欄與大盤標籤
+      document.getElementById('badge-total-tasks').innerText = total;
+      
+      const highActive = tasks.filter(t => t.priority === 'high' && t.status !== 'completed').length;
+      const highBadge = document.getElementById('badge-high-tasks');
+      if (highActive > 0) {
+        highBadge.innerText = highActive;
+        highBadge.style.display = 'inline';
+      } else {
+        highBadge.style.display = 'none';
+      }
+
+      // 更新進度環
+      const circle = document.getElementById('progress-circle-gauge');
+      const offset = 213.6 - (213.6 * completionPercent) / 100;
+      circle.style.strokeDashoffset = offset;
+      document.getElementById('progress-text-percent').innerText = `${completionPercent}%`;
+      document.getElementById('progress-text-fraction').innerText = `已完成 ${completed} / 總計 ${total}`;
+
+      // 更新大盤遙測卡片 (若有)
+      document.getElementById('stat-total-val').innerText = total;
+      document.getElementById('stat-active-val').innerText = inProgress;
+      document.getElementById('stat-completed-val').innerText = completed;
+      document.getElementById('stat-completed-percent').innerText = `任務達成率 ${completionPercent}%`;
+
+      // 生產力計算
+      let highTasks = tasks.filter(t => t.priority === 'high');
+      let highComp = highTasks.filter(t => t.status === 'completed').length;
+      let highWeight = highTasks.length > 0 ? (highComp / highTasks.length) * 40 : 40;
+      let baseWeight = total > 0 ? (completed / total) * 60 : 0;
+      let prodScore = total > 0 ? Math.round(baseWeight + highWeight) : 0;
+      
+      document.getElementById('stat-prod-val').innerText = `${prodScore}%`;
+      
+      let prodText = '未初始化';
+      let prodColor = 'var(--text-muted)';
+      if (total > 0) {
+        if (prodScore < 40) { prodText = '效能低落'; prodColor = 'var(--danger-color)'; }
+        else if (prodScore < 75) { prodText = '穩定運作'; prodColor = 'var(--warning-color)'; }
+        else if (prodScore < 95) { prodText = '高效輸出'; prodColor = 'var(--primary-color)'; }
+        else { prodText = '極限超頻'; prodColor = 'var(--success-color)'; }
+      }
+      const prodLabel = document.getElementById('stat-prod-status');
+      prodLabel.innerText = `運作狀態：${prodText}`;
+      prodLabel.style.color = prodColor;
+
+      // 更新分類數值
+      CATEGORIES.forEach(cat => {
+        const count = tasks.filter(t => t.category === cat.id).length;
+        const el = document.getElementById(`badge-cat-${cat.id}`);
+        if (el) el.innerText = count;
+      });
+
+      // 2. 篩選與排序任務
+      const filtered = tasks.filter(t => {
+        // Tab 分類過濾
+        if (activeTab === 'highPriority' && t.priority !== 'high') return false;
+        if (activeTab === 'category' && t.category !== activeCategory) return false;
+
+        // 狀態過濾
+        if (statusFilter !== 'all' && t.status !== statusFilter) return false;
+        
+        // 優先權過濾
+        if (priorityFilter !== 'all' && t.priority !== priorityFilter) return false;
+
+        // 搜尋過濾
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const matchTitle = t.title.toLowerCase().includes(q);
+          const matchDesc = t.desc?.toLowerCase().includes(q) || false;
+          const matchCat = (CATEGORIES.find(c => c.id === t.category)?.name || '').toLowerCase().includes(q);
+          if (!matchTitle && !matchDesc && !matchCat) return false;
+        }
+
+        return true;
+      });
+
+      // 排序
+      const sorted = [...filtered].sort((a, b) => {
+        if (sortBy === 'dueDate') {
+          if (!a.date) return 1;
+          if (!b.date) return -1;
+          return new Date(a.date) - new Date(b.date);
+        }
+        if (sortBy === 'priority') {
+          const weight = { high: 3, medium: 2, low: 1 };
+          return weight[b.priority] - weight[a.priority];
+        }
+        if (sortBy === 'createdAt') {
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        }
+        return 0;
+      });
+
+      // 3. 渲染卡片
+      const container = document.getElementById('task-cards-container');
+      container.innerHTML = '';
+
+      if (sorted.length > 0) {
+        sorted.forEach(t => {
+          const isCompleted = t.status === 'completed';
+          const catInfo = CATEGORIES.find(c => c.id === t.category);
+          
+          let pColor = 'var(--secondary-color)';
+          let pLabel = '低度優先';
+          if (t.priority === 'high') { pColor = 'var(--danger-color)'; pLabel = '高度危急'; }
+          else if (t.priority === 'medium') { pColor = 'var(--warning-color)'; pLabel = '中度警戒'; }
+
+          let isOverdue = false;
+          if (t.date && t.status !== 'completed') {
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const due = new Date(t.date);
+            due.setHours(0,0,0,0);
+            isOverdue = due < today;
+          }
+
+          const card = document.createElement('div');
+          card.className = 'glass-panel';
+          card.style.borderRadius = '12px';
+          card.style.background = isCompleted ? 'rgba(255,255,255,0.01)' : 'rgba(var(--bg-rgb), 0.45)';
+          card.style.borderLeft = `4px solid ${isCompleted ? 'var(--success-color)' : pColor}`;
+          card.style.padding = '16px 20px';
+          card.style.boxShadow = isCompleted ? 'none' : `0 4px 12px rgba(0,0,0,0.12)`;
+          card.style.opacity = isCompleted ? 0.7 : 1;
+          card.style.position = 'relative';
+
+          card.innerHTML = `
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;">
+              <div style="display: flex; align-items: flex-start; gap: 14px; flex: 1;">
+                <!-- 核取方塊 -->
+                <div onclick="toggleTaskStatus('${t.id}')" class="custom-checkbox ${isCompleted ? 'checked' : ''}" style="margin-top: 2px; flex-shrink: 0;">
+                  <span class="check-icon" style="font-size: 0.8rem; color: #fff; font-weight: bold; opacity: ${isCompleted ? 1 : 0}; transform: scale(${isCompleted ? 1 : 0.5});">✓</span>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 4px; width: 100%;">
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <h3 style="font-size: 0.95rem; font-weight: 600; color: ${isCompleted ? 'var(--text-muted)' : 'var(--text-primary)'}; text-decoration: ${isCompleted ? 'line-through' : 'none'}; word-break: break-all; margin: 0;">
+                      ${t.title}
+                    </h3>
+                    
+                    ${catInfo ? `
+                      <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.65rem; font-weight: 600; color: ${catInfo.color}; backgroundColor: ${catInfo.color}15; border: 1px solid ${catInfo.color}33; padding: 1px 8px; border-radius: 12px;">
+                        <i data-lucide="tag" style="width: 8px; height: 8px;"></i>
+                        ${catInfo.name.split(' ')[0]}
+                      </span>
+                    ` : ''}
+
+                    ${!isCompleted ? `
+                      <span style="font-size: 0.65rem; font-weight: 600; color: ${pColor}; backgroundColor: ${pColor}15; border: 1px solid ${pColor}33; padding: 1px 8px; border-radius: 12px;">
+                        ${pLabel}
+                      </span>
+                    ` : ''}
+                  </div>
+
+                  ${t.desc ? `
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-top: 6px; margin-bottom: 0; white-space: pre-wrap; word-break: break-all;">
+                      ${t.desc}
+                    </p>
+                  ` : ''}
+
+                  ${t.date ? `
+                    <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px;">
+                      <i data-lucide="calendar" style="color: ${isOverdue ? 'var(--danger-color)' : 'var(--text-secondary)'}; width: 12px; height: 12px;"></i>
+                      <span style="font-size: 0.75rem; color: ${isOverdue ? 'var(--danger-color)' : 'var(--text-secondary)'}; font-weight: ${isOverdue ? 700 : 400};" class="${isOverdue ? 'pulse-glowing' : ''}">
+                        截止：${t.date}
+                      </span>
+                      ${isOverdue ? `
+                        <span style="display: inline-flex; align-items: center; gap: 2px; font-size: 0.65rem; color: #fff; background: var(--danger-color); padding: 1px 6px; border-radius: 4px; box-shadow: 0 0 6px var(--danger-glow); font-weight: bold;">
+                          ⚠️ 已過期
+                        </span>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- 操作按鈕 -->
+              <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                <button onclick="editTask('${t.id}')" class="action-btn"><i data-lucide="edit-3" style="width: 14px; height: 14px;"></i></button>
+                <button onclick="deleteTask('${t.id}')" class="action-btn-danger"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i></button>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } else {
+        container.innerHTML = `
+          <div class="glass-panel" style="padding: 48px 24px; border-radius: 16px; background: rgba(255,255,255,0.01); text-align: center; border: 1px dashed rgba(var(--border-rgb), 0.15); display: flex; flex-direction: column; align-items: center; gap: 16px;">
+            <div class="pulse-glowing" style="width: 56px; height: 56px; border-radius: 50%; background: rgba(var(--border-rgb), 0.05); display: flex; align-items: center; justify-content: center; color: var(--text-muted);">
+              <i data-lucide="compass" class="spin-effect" style="transform: rotate(45deg); opacity: 0.6; width: 28px; height: 28px;"></i>
+            </div>
+            <div>
+              <h4 class="font-orbitron neon-text-glow" style="font-size: 1rem; color: var(--primary-color); font-weight: 600; margin: 0;">太空雷達：無活躍目標</h4>
+              <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; margin-bottom: 0;">當前篩選條件下查無任何威脅節點，請建立新的防禦工作或調整篩選器。</p>
+            </div>
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+  </script>
+</body>
+</html>

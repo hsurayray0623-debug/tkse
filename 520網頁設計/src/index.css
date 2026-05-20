@@ -1,0 +1,408 @@
+/* AetherTask 全域未來科技感設計系統 */
+
+:root {
+  /* 預設 - Cyberpunk Glass Dark 主題變數 */
+  --font-primary: 'Outfit', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-tech: 'Orbitron', monospace;
+
+  /* HSL 色調定義 (Cyberpunk Mode) */
+  --bg-rgb: 10, 10, 18;
+  --panel-bg: rgba(18, 18, 35, 0.65);
+  --border-rgb: 147, 51, 234; /* Violet */
+  --border-alpha: 0.2;
+  
+  --primary-color: #a855f7; /* Violet */
+  --primary-glow: rgba(168, 85, 247, 0.4);
+  --secondary-color: #06b6d4; /* Cyan */
+  --secondary-glow: rgba(6, 182, 212, 0.4);
+  
+  --accent-color: #ec4899; /* Pink */
+  --accent-glow: rgba(236, 72, 153, 0.4);
+
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+
+  --success-color: #10b981; /* Emerald */
+  --success-glow: rgba(16, 185, 129, 0.3);
+  --warning-color: #f59e0b; /* Amber */
+  --warning-glow: rgba(245, 158, 11, 0.3);
+  --danger-color: #ef4444; /* Rose */
+  --danger-glow: rgba(239, 68, 68, 0.3);
+
+  --sidebar-width: 280px;
+  --navbar-height: 70px;
+  --glow-intensity: 8px;
+  --transition-speed: 0.3s;
+}
+
+/* 主題 1: Sleek Slate Business (極簡商務石板灰) */
+.theme-slate {
+  --bg-rgb: 24, 28, 36;
+  --panel-bg: rgba(33, 38, 50, 0.7);
+  --border-rgb: 100, 116, 139; /* Slate */
+  
+  --primary-color: #38bdf8; /* Sky Blue */
+  --primary-glow: rgba(56, 189, 248, 0.2);
+  --secondary-color: #e2e8f0; /* Soft White */
+  --secondary-glow: rgba(226, 232, 240, 0.1);
+  
+  --accent-color: #f59e0b; /* Amber Gold */
+  --accent-glow: rgba(245, 158, 11, 0.25);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --success-color: #10b981;
+  --success-glow: rgba(16, 185, 129, 0.2);
+  --warning-color: #f59e0b;
+  --warning-glow: rgba(245, 158, 11, 0.2);
+  --danger-color: #ef4444;
+  --danger-glow: rgba(239, 68, 68, 0.2);
+}
+
+/* 主題 2: Emerald Matrix (矩陣極客綠) */
+.theme-matrix {
+  --bg-rgb: 4, 12, 6;
+  --panel-bg: rgba(6, 24, 12, 0.75);
+  --border-rgb: 16, 185, 129; /* Code Green */
+  
+  --primary-color: #10b981; /* Green */
+  --primary-glow: rgba(16, 185, 129, 0.5);
+  --secondary-color: #34d399; /* Light Green */
+  --secondary-glow: rgba(52, 211, 153, 0.3);
+  
+  --accent-color: #a7f3d0;
+  --accent-glow: rgba(167, 243, 208, 0.2);
+
+  --text-primary: #e6fcf4;
+  --text-secondary: #6ee7b7;
+  --text-muted: #065f46;
+
+  --success-color: #10b981;
+  --success-glow: rgba(16, 185, 129, 0.4);
+  --warning-color: #f59e0b;
+  --warning-glow: rgba(245, 158, 11, 0.3);
+  --danger-color: #ef4444;
+  --danger-glow: rgba(239, 68, 68, 0.3);
+}
+
+/* 基本重設與排版 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-primary);
+  background-color: rgb(var(--bg-rgb));
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(var(--primary-rgb, 124, 58, 237), 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(var(--secondary-rgb, 6, 182, 212), 0.05) 0%, transparent 40%);
+  background-attachment: fixed;
+}
+
+/* 自訂滾動條 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(var(--bg-rgb), 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--border-rgb), 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-color);
+  box-shadow: 0 0 var(--glow-intensity) var(--primary-glow);
+}
+
+/* 毛玻璃面板基礎樣式 */
+.glass-panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(var(--border-rgb), 0.15);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-panel:hover {
+  border-color: rgba(var(--border-rgb), 0.25);
+}
+
+/* 霓虹邊框發光 */
+.neon-border {
+  border: 1px solid rgba(var(--border-rgb), 0.25);
+  box-shadow: 0 0 10px rgba(var(--border-rgb), 0.08);
+}
+
+.neon-border-primary {
+  border-color: rgba(168, 85, 247, 0.35);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.15);
+}
+
+.neon-border-secondary {
+  border-color: rgba(6, 182, 212, 0.35);
+  box-shadow: 0 0 12px rgba(6, 182, 212, 0.15);
+}
+
+.neon-text-glow {
+  text-shadow: 0 0 8px var(--primary-glow);
+}
+
+/* 主版面 Grid 配置 */
+.app-container {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-rows: var(--navbar-height) 1fr;
+  grid-template-areas:
+    "sidebar navbar"
+    "sidebar main";
+  min-height: 100vh;
+}
+
+.sidebar-area {
+  grid-area: sidebar;
+  z-index: 40;
+}
+
+.navbar-area {
+  grid-area: navbar;
+  z-index: 30;
+}
+
+.main-area {
+  grid-area: main;
+  padding: 24px;
+  overflow-y: auto;
+  max-height: calc(100vh - var(--navbar-height));
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 響應式佈局 (平板與手機) */
+@media (max-width: 1024px) {
+  .app-container {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "navbar"
+      "main";
+  }
+
+  .sidebar-area {
+    position: fixed;
+    top: 0;
+    left: -100%;
+    width: var(--sidebar-width);
+    height: 100vh;
+    transition: left var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .sidebar-area.open {
+    left: 0;
+  }
+}
+
+/* 動態按鈕 */
+.tech-button {
+  background: linear-gradient(135deg, rgba(var(--border-rgb), 0.1), rgba(var(--border-rgb), 0.02));
+  border: 1px solid rgba(var(--border-rgb), 0.3);
+  color: var(--text-primary);
+  font-family: var(--font-primary);
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all var(--transition-speed) ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.tech-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  transition: left 0.5s ease;
+}
+
+.tech-button:hover::before {
+  left: 100%;
+}
+
+.tech-button:hover {
+  background: linear-gradient(135deg, rgba(var(--border-rgb), 0.2), rgba(var(--border-rgb), 0.05));
+  border-color: var(--primary-color);
+  box-shadow: 0 0 12px var(--primary-glow);
+  transform: translateY(-1px);
+}
+
+.tech-button:active {
+  transform: translateY(1px);
+}
+
+.tech-button-primary {
+  background: linear-gradient(135deg, var(--primary-color), rgba(var(--border-rgb), 0.6));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  box-shadow: 0 4px 14px var(--primary-glow);
+}
+
+.tech-button-primary:hover {
+  background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+  box-shadow: 0 6px 18px var(--primary-glow), 0 0 10px var(--accent-glow);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* 科技風輸入框 */
+.tech-input {
+  background: rgba(var(--bg-rgb), 0.6);
+  border: 1px solid rgba(var(--border-rgb), 0.25);
+  border-radius: 8px;
+  color: var(--text-primary);
+  padding: 10px 14px;
+  font-family: var(--font-primary);
+  font-size: 0.95rem;
+  outline: none;
+  transition: all var(--transition-speed) ease;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.tech-input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 10px var(--primary-glow), inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* 炫酷勾選框 */
+.custom-checkbox {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.custom-checkbox:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 8px var(--primary-glow);
+}
+
+.custom-checkbox.checked {
+  background: var(--success-color);
+  border-color: var(--success-color);
+  box-shadow: 0 0 10px var(--success-glow);
+  animation: check-pop 0.3s ease;
+}
+
+.custom-checkbox .check-icon {
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all var(--transition-speed) cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.custom-checkbox.checked .check-icon {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 動畫與過渡定義 */
+@keyframes check-pop {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(var(--border-rgb), 0.15);
+    border-color: rgba(var(--border-rgb), 0.2);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(var(--border-rgb), 0.35);
+    border-color: rgba(var(--border-rgb), 0.4);
+  }
+}
+
+.pulse-glowing {
+  animation: pulse-glow 3s infinite ease-in-out;
+}
+
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+.scanline-effect {
+  position: relative;
+  overflow: hidden;
+}
+
+.scanline-effect::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(var(--border-rgb), 0.3);
+  animation: scanline 6s linear infinite;
+  pointer-events: none;
+}
+
+/* 卡片與列表的動畫 */
+.task-item-enter {
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+}
+
+.task-item-enter-active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity var(--transition-speed) ease, transform var(--transition-speed) ease;
+}
+
+.task-item-exit {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.task-item-exit-active {
+  opacity: 0;
+  transform: translateY(-12px) scale(0.95);
+  transition: opacity var(--transition-speed) ease, transform var(--transition-speed) ease;
+}
+
+/* 字型發光效果 */
+.font-orbitron {
+  font-family: var(--font-tech);
+}
